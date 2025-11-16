@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listou!</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e90ff"/>
+    
+    <!-- iOS Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Listou">
+    <link rel="apple-touch-icon" href="icons/icon-152x152.png">
+    
+    <!-- Windows -->
+    <meta name="msapplication-TileImage" content="icons/icon-144x144.png">
+    <meta name="msapplication-TileColor" content="#1e90ff">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icons/icon-192x192.png">
+    
+    <!-- CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Tela de Login -->
+        <section id="login-screen" class="screen active">
+            <div class="logo">L!</div>
+            <h1 class="app-title">Listou!</h1>
+            <p class="slogan">Listou – Organizou – Comprou</p>
+            
+            <div class="auth-form">
+                <input type="email" id="login-username" placeholder="E-mail">
+                <input type="password" id="login-password" placeholder="Senha">
+                <button id="login-btn" class="cta-button">Entrar</button>
+                <p class="link" id="to-register">Não tem conta? Cadastre-se</p>
+            </div>
+        </section>
+
+        <!-- Tela de Cadastro -->
+        <section id="register-screen" class="screen">
+            <div class="logo">L!</div>
+            <h1 class="app-title">Listou!</h1>
+            <p class="slogan">Criar nova conta</p>
+            
+            <div class="auth-form">
+                <input type="email" id="register-username" placeholder="E-mail">
+                <input type="password" id="register-password" placeholder="Senha">
+                <button id="register-btn" class="cta-button">Cadastrar</button>
+                <p class="link" id="to-login">Já tem conta? Faça login</p>
+            </div>
+        </section>
+
+        <!-- Tela Principal -->
+        <section id="home-screen" class="main-screen">
+            <header class="main-header">
+                <div class="user-info">
+                    <div class="profile-avatar" id="avatar">U</div>
+                    <div class="welcome-text">Olá, <span id="user-name">Usuário</span></div>
+                </div>
+                <div class="header-actions">
+                    <button id="info-btn" class="info-btn">❕</button>
+                    <button id="theme-toggle-btn" class="theme-toggle">
+                        <span class="theme-icon" id="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <div class="summary-section">
+                    <h1 class="app-title-main">Listou!</h1>
+                    <p class="app-subtitle">Sua semana de compras organizada.</p>
+                    
+                    <div class="divider"></div>
+                    
+                    <div class="active-list-info">
+                        <div class="list-count" id="total-stats">0/0</div>
+                        <div class="list-count-label">itens comprados no total</div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn btn-primary" id="create-list-btn">Criar Nova Lista</button>
+                        <button class="action-btn btn-secondary" id="view-lists-btn">Ver Minhas Listas</button>
+                    </div>
+                </div>
+
+                <div class="saved-lists">
+                    <h3 class="section-title">Listas Recentes</h3>
+                    <div id="recent-lists-container">
+                        <div class="empty-state">
+                            <div class="icon">📝</div>
+                            <p>Nenhuma lista criada ainda</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item active" data-screen="home">
+                    <span class="nav-icon">📋</span>
+                    <div>Início</div>
+                </div>
+                <div class="nav-item" data-screen="view-lists">
+                    <span class="nav-icon">📁</span>
+                    <div>Listas</div>
+                </div>
+                <div class="nav-item" data-screen="create-list">
+                    <span class="nav-icon">➕</span>
+                    <div>Criar</div>
+                </div>
+                <div class="nav-item" data-screen="charts">
+                    <span class="nav-icon">📊</span>
+                    <div>Gráficos</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tela de Criar Lista -->
+        <section id="create-list-screen" class="main-screen">
+            <header class="main-header">
+                <button class="back-btn" data-back="home">←</button>
+                <div class="welcome-text">Criar Nova Lista</div>
+                <div class="header-actions">
+                    <button class="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <div class="create-list-form">
+                    <div class="form-group">
+                        <label for="list-name">Nome da Lista</label>
+                        <input type="text" id="list-name" placeholder="Ex: Compras da Semana">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="list-description">Descrição (opcional)</label>
+                        <textarea id="list-description" placeholder="Descreva sua lista..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="list-items">Itens da Lista</label>
+                        <div class="autocomplete-container">
+                            <div class="items-input-container">
+                                <input type="text" id="list-items" placeholder="Digite um item (ex: pão, leite, carne...)">
+                                <button class="add-item-btn" id="add-item-btn">+</button>
+                            </div>
+                            <div class="autocomplete-suggestions" id="autocomplete-suggestions"></div>
+                        </div>
+                        
+                        <!-- CAMPOS DE PREÇO E QUANTIDADE -->
+                        <div class="price-quantity-inputs">
+                            <input type="number" id="item-price" class="price-input" placeholder="Preço R$" step="0.01" min="0">
+                            <input type="number" id="item-quantity" class="quantity-input" placeholder="Quantidade" min="1" value="1">
+                        </div>
+                        
+                        <div class="items-preview" id="items-preview">
+                            <div class="empty-state">
+                                <div class="icon">📝</div>
+                                <p>Nenhum item adicionado ainda</p>
+                            </div>
+                        </div>
+                        
+                        <div class="preview-total" id="preview-total">
+                            <div class="total-label">Total Estimado:</div>
+                            <div class="total-amount" id="total-amount">R$ 0,00</div>
+                        </div>
+                    </div>
+
+                    <button class="cta-button" id="save-list-btn">Salvar Lista</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tela de Ver Listas -->
+        <section id="view-lists-screen" class="main-screen">
+            <header class="main-header">
+                <button class="back-btn" data-back="home">←</button>
+                <div class="welcome-text">Minhas Listas</div>
+                <div class="header-actions">
+                    <button class="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <div class="saved-lists" id="all-lists-container">
+                    <div class="empty-state">
+                        <div class="icon">📁</div>
+                        <p>Nenhuma lista salva</p>
+                        <p>Crie sua primeira lista!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tela de Visualizar Lista Detalhada -->
+        <section id="view-list-screen" class="main-screen">
+            <header class="main-header">
+                <button class="back-btn" data-back="view-lists">←</button>
+                <div class="welcome-text">Detalhes da Lista</div>
+                <div class="header-actions">
+                    <button class="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <div class="list-details" id="list-details-container"></div>
+            </div>
+        </section>
+
+        <!-- Tela Sobre o App -->
+        <section id="about-screen" class="about-screen">
+            <header class="main-header">
+                <button class="back-btn" data-back="home">←</button>
+                <div class="welcome-text">Sobre o App</div>
+                <div class="header-actions">
+                    <button class="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="about-content">
+                <div class="about-section">
+                    <h2 class="about-title">Listou!</h2>
+                    <p class="about-text">
+                        Lista de Compras é um aplicativo criado para facilitar sua organização na hora de fazer compras. 
+                        Com ele, você pode montar listas personalizadas, adicionar preço e quantidade aos produtos e acompanhar seus gastos.
+                    </p>
+                </div>
+
+                <div class="about-section">
+                    <h3 class="about-title">Funcionalidades</h3>
+                    <ul class="features-list">
+                        <li>Criar listas de compras com itens marcáveis</li>
+                        <li>Adicionar preço e quantidade</li>
+                        <li>Cálculo automático do total</li>
+                        <li>Histórico com datas</li>
+                        <li>Gráficos semanais</li>
+                        <li>Interface personalizável (temas e cores)</li>
+                        <li>Funciona offline (PWA)</li>
+                        <li>Sistema de autocomplete inteligente</li>
+                        <li>Progresso visual das listas</li>
+                        <li>Múltiplos usuários</li>
+                    </ul>
+                </div>
+
+                <div class="about-section">
+                    <h3 class="about-title">Tecnologia</h3>
+                    <div class="tech-info">
+                        <p>Este aplicativo foi desenvolvido com tecnologias web (HTML, CSS, JavaScript) e utiliza armazenamento local, garantindo privacidade ao usuário.</p>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h3 class="about-title">Créditos</h3>
+                    <p class="about-text">
+                        Desenvolvido por Gabriel Oliveira dos Santos, com o apoio do ChatGPT na geração de ideias, interface e funcionalidades.
+                    </p>
+                    <p class="version">Versão 2.0 — Última atualização: outubro/2024</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tela de Gráficos -->
+        <section id="charts-screen" class="charts-screen">
+            <header class="main-header">
+                <button class="back-btn" data-back="home">←</button>
+                <div class="welcome-text">Gráficos e Estatísticas</div>
+                <div class="header-actions">
+                    <button class="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="charts-container">
+                <div class="chart-section">
+                    <h3 class="chart-title">Gráfico de Gastos</h3>
+                    <div class="chart-controls">
+                        <select id="week-selector" class="week-selector">
+                            <option value="current">Semana Atual</option>
+                            <option value="all">Todas as Semanas (Total Mensal)</option>
+                            <option value="1">Semana 1</option>
+                            <option value="2">Semana 2</option>
+                            <option value="3">Semana 3</option>
+                            <option value="4">Semana 4</option>
+                            <option value="5">Semana 5</option>
+                        </select>
+                        <select id="month-selector" class="month-selector">
+                            <option value="0">Janeiro</option>
+                            <option value="1">Fevereiro</option>
+                            <option value="2">Março</option>
+                            <option value="3">Abril</option>
+                            <option value="4">Maio</option>
+                            <option value="5">Junho</option>
+                            <option value="6">Julho</option>
+                            <option value="7">Agosto</option>
+                            <option value="8">Setembro</option>
+                            <option value="9">Outubro</option>
+                            <option value="10">Novembro</option>
+                            <option value="11">Dezembro</option>
+                        </select>
+                        <select id="year-selector" class="year-selector"></select>   
+                    </div>
+                    <div class="chart-wrapper" id="bar-chart-container">
+                        <div class="no-data-message" id="no-bar-data">
+                            <div class="icon">📊</div>
+                            <p>Nenhum dado disponível</p>
+                            <p>Crie listas para ver seus gráficos</p>
+                        </div>
+                        <canvas id="bar-chart"></canvas>
+                    </div>
+                    
+                    <div class="chart-totals">
+                        <div class="total-item">
+                            <span class="total-label" id="weekly-total-label">Total da Semana:</span>
+                            <span class="total-value" id="weekly-total">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <button id="download-chart-btn" class="cta-button">Baixar Gráfico (.png)</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+    <!-- App Script -->
+    
+    <!-- PWA Service Worker -->
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpkxSWxcLa6-0m5TfnPOmhmsRyP5E1QkE",
+            authDomain: "listou--app.firebaseapp.com",
+            projectId: "listou--app",
+            storageBucket: "listou--app.firebasestorage.app",
+            messagingSenderId: "43560739146",
+            appId: "1:43560739146:web:4e88520c732adb5b5a21b3",
+            measurementId: "G-3Q9EX27S0T"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Registro do Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('✅ Service Worker registrado com sucesso:', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('❌ Falha no registro do Service Worker:', error);
+                    });
+            });
+        }
+
+        // Prompt de instalação do PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Mostra prompt de instalação após 5 segundos
+            setTimeout(() => {
+                if (deferredPrompt && confirm('💡 Deseja instalar o Listou! no seu celular?')) {
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.then((choiceResult) => {
+                        if (choiceResult.outcome === 'accepted') {
+                            console.log('✅ Usuário instalou o app');
+                        }
+                        deferredPrompt = null;
+                    });
+                }
+            }, 5000);
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
